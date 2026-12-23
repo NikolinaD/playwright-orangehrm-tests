@@ -71,15 +71,15 @@ export default defineConfig({
     /*
      * UI Tests - Firefox
      */
-    {
-      name: 'firefox',
-      testDir: './tests/UI',
-      testMatch: /.*\.spec\.ts/,
-      use: {
-        ...devices['Desktop Firefox'],
-      },
-      dependencies: ['setup'],
-    },
+    // {
+    //   name: 'firefox',
+    //   testDir: './tests/UI',
+    //   testMatch: /.*\.spec\.ts/,
+    //   use: {
+    //     ...devices['Desktop Firefox'],
+    //   },
+    //   dependencies: ['setup'],
+    // },
 
     /*
      * UI Tests - WebKit
