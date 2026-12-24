@@ -1,6 +1,6 @@
 name: OrangeHRM Automated Tests
 
-run-name: "Run ${{ inputs.test_suite }} tests on ${{ inputs.environment }} — by @${{ github.actor }}"
+run-name: "Run ${{ inputs.test_name || inputs.test_suite || 'All' }} tests — by @${{ github.actor }}"
 
 on:
   workflow_dispatch:
