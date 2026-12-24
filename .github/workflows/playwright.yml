@@ -28,10 +28,16 @@ on:
         default: chromium
 
       test_name:
-          description: 'Test name to run (leave empty to run the selected suite)'
+          description: 'Test file name or path (leave empty to run the selected suite)'
           required: false
           type: string
           default: ''
+
+      test_title:
+         description: 'Optional test title inside the file (requires test_name)'
+         required: false
+         type: string
+         default: ''
 
   push:
     branches: [main]
@@ -63,6 +69,20 @@ jobs:
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
+
+      - name: Run specific test file (or single test inside it)
+        if: ${{ inputs.test_name != '' }}
+        env:
+          TEST_FILE: ${{ inputs.test_name }}
+          TEST_TITLE: ${{ inputs.test_title }}
+          BROWSER_PROJECT: ${{ inputs.browser }}
+        run: |
+          if [ -n "$TEST_TITLE" ]; then
+            npx playwright test "$TEST_FILE" --grep "$TEST_TITLE" --project="$BROWSER_PROJECT"
+          else
+            npx playwright test "$TEST_FILE" --project="$BROWSER_PROJECT"
+          fi
+
 
       - name: Run API tests
         if: ${{ inputs.test_suite == 'API' }}
