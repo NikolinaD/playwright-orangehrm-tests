@@ -89,7 +89,7 @@ jobs:
         run: npx playwright test --grep "@api" --project="API Tests"
 
       - name: Run UI tests
-        if: ${{ inputs.test_suite == 'UI' }}
+        if: ${{ inputs.test_name == '' && inputs.test_suite == 'UI' }}
         run: npx playwright test --grep "@ui" --project="${{ inputs.browser }}"
 
       - name: Run Smoke tests
