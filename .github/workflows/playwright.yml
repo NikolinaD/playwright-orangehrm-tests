@@ -1,12 +1,12 @@
 name: OrangeHRM Automated Tests
 
-run-name: "Run ${{ inputs.test_suite || 'all' }} tests — by @${{ github.actor }}"
+run-name: "Run ${{ inputs.test_suite }} tests on ${{ inputs.environment }} — by @${{ github.actor }}"
 
 on:
   workflow_dispatch:
     inputs:
       test_suite:
-        description: "Choose test suite"
+        description: 'Choose test suite'
         required: true
         type: choice
         options:
@@ -18,7 +18,7 @@ on:
         default: Smoke
 
       browser:
-        description: "Choose browser"
+        description: 'Choose browser'
         required: true
         type: choice
         options:
@@ -28,10 +28,10 @@ on:
         default: chromium
 
       test_name:
-        description: "Test name to run (leave empty to run the selected suite)"
-        required: false
-        type: string
-        default: ""
+          description: 'Test name to run (leave empty to run the selected suite)'
+          required: false
+          type: string
+          default: ''
 
   push:
     branches: [main]
@@ -61,50 +61,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
+      - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
-      - name: Run selected Playwright tests
-        env:
-          TEST_SUITE: ${{ inputs.test_suite }}
-          TEST_NAME: ${{ inputs.test_name }}
-          BROWSER: ${{ inputs.browser }}
-        shell: bash
-        run: |
-          args=()
+      - name: Run API tests
+        if: ${{ inputs.test_suite == 'API' }}
+        run: npx playwright test --grep "@api" --project="API Tests"
 
-          case "$TEST_SUITE" in
-            API)
-              args+=(--grep "@api" --project="API Tests")
-              ;;
-            UI)
-              args+=(--grep "@ui" --project="$BROWSER")
-              ;;
-            Smoke)
-              args+=(--grep "@smoke" --project="$BROWSER")
-              ;;
-            Regression)
-              args+=(--grep "@regression" --project="$BROWSER")
-              ;;
-            All)
-              args+=(--project="$BROWSER")
-              ;;
-            *)
-              echo "Unknown test suite: $TEST_SUITE"
-              exit 1
-              ;;
-          esac
+      - name: Run UI tests
+        if: ${{ inputs.test_suite == 'UI' }}
+        run: npx playwright test --grep "@ui" --project="${{ inputs.browser }}"
 
-          if [ -n "$TEST_NAME" ]; then
-            args+=(--grep "$TEST_NAME")
-            echo "Suite: $TEST_SUITE"
-            echo "Additional test name filter: $TEST_NAME"
-          else
-            echo "Suite: $TEST_SUITE (no individual test filter)"
-          fi
+      - name: Run Smoke tests
+        if: ${{ inputs.test_suite == 'Smoke' }}
+        run: npx playwright test --grep "@smoke" --project="${{ inputs.browser }}"
 
-          echo "Running: npx playwright test ${args[*]}"
-          npx playwright test "${args[@]}"
+      - name: Run Regression tests
+        if: ${{ inputs.test_suite == 'Regression' }}
+        run: npx playwright test --grep "@regression" --project="${{ inputs.browser }}"
+
+      
+      - name: Run All tests
+        if: ${{ inputs.test_suite == 'All' }}
+        run: npx playwright test --project="${{ inputs.browser }}"
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
@@ -115,9 +94,9 @@ jobs:
           retention-days: 30
 
       - name: Upload test results and screenshots
-        if: always()
+        if: always() 
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
-          path: test-results/
-          retention-days: 30
+            name: playwright-screenshots
+            path: test-results/
+            retention-days: 30
